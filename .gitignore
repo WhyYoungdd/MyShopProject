@@ -1,0 +1,19 @@
+@"
+# Build results
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Secrets
+appsettings.Development.json
+
+# OS
+.DS_Store
+Thumbs.db
+"@ | Set-Content .gitignore

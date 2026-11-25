@@ -15,13 +15,18 @@ namespace WebApplication1.Repositories
 
         public async Task<User?> GetByEmailAsync(string email)
         {
-            // В вашей модели User поле называется Name, но оно хранит email
             return await _context.Users.FirstOrDefaultAsync(u => u.Name == email);
         }
 
         public async Task AddAsync(User user)
         {
             await _context.Users.AddAsync(user);
+        }
+
+        // 👇 НОВЫЙ МЕТОД 👇
+        public void Update(User user)
+        {
+            _context.Users.Update(user);
         }
 
         public async Task<bool> SaveChangesAsync()

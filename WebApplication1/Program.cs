@@ -2,6 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using WebApplication1.Data;
 using WebApplication1.Repositories;
 using WebApplication1.Services;
+using WebApplication1.Services.Discounts;
+using WebApplication1.Services.Orders;
+using WebApplication1.Services.Carts;   //  ДОБАВЛЕНО
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +31,24 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 // --- НОВЫЕ СТРОКИ ДЛЯ КАТЕГОРИЙ ---
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+// РЕГИСТРАЦИЯ СТРАТЕГИЙ СКИДОК
+builder.Services.AddScoped<IDiscountStrategy, NoDiscountStrategy>();
+builder.Services.AddScoped<IDiscountStrategy, VolumeDiscountStrategy>();
+builder.Services.AddScoped<IDiscountStrategy, QuantityDiscountStrategy>();
+builder.Services.AddScoped<IDiscountStrategy, LargeOrderDiscountStrategy>();
+
+// РЕГИСТРАЦИЯ КАЛЬКУЛЯТОРА СКИДОК
+builder.Services.AddScoped<DiscountCalculator>();
+
+// РЕГИСТРАЦИЯ ФАБРИКИ ЗАКАЗОВ
+builder.Services.AddScoped<IOrderFactory, OrderFactory>();
+
+//  ДОБАВЛЕНО (корзина и заказы) 
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 var app = builder.Build();
 

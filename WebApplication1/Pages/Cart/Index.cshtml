@@ -1,0 +1,80 @@
+﻿@page
+@model WebApplication1.Pages.Cart.IndexModel
+@{
+    ViewData["Title"] = "Корзина";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">🛒 Корзина</h1>
+
+    @if (Model.Cart == null || !Model.Cart.Items.Any())
+    {
+        <div class="alert alert-info">
+            Ваша корзина пуста.
+            <a asp-page="/Index" class="alert-link">Перейти в каталог</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Товар</th>
+                        <th>Цена</th>
+                        <th>Количество</th>
+                        <th>Сумма</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Cart.Items)
+                    {
+                        <tr>
+                            <td>@item.Product?.Name</td>
+                            <td>@item.Product?.Price.ToString("N0") ₸</td>
+                            <td>
+                                <form method="post" asp-page-handler="Update" class="d-flex gap-1">
+                                    <input type="hidden" name="cartItemId" value="@item.Id" />
+                                    <input type="number" name="quantity" value="@item.Quantity" min="1" class="form-control form-control-sm" style="max-width: 80px;" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Обновить">↻</button>
+                                </form>
+                            </td>
+                            <td>@item.SubTotal.ToString("N0") ₸</td>
+                            <td>
+                                <form method="post" asp-page-handler="Remove">
+                                    <input type="hidden" name="cartItemId" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить">🗑</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card mt-3 ms-auto" style="max-width: 400px;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span>Подытог:</span>
+                    <strong>@Model.Cart.Total.ToString("N0") ₸</strong>
+                </div>
+                @if (Model.Discount > 0)
+                {
+                    <div class="d-flex justify-content-between text-success mt-2">
+                        <span>🎁 @Model.DiscountName:</span>
+                        <strong>-@Model.Discount.ToString("N0") ₸</strong>
+                    </div>
+                }
+                <hr />
+                <div class="d-flex justify-content-between">
+                    <span class="h5">Итого:</span>
+                    <strong class="h5 text-success">@Model.TotalToPay.ToString("N0") ₸</strong>
+                </div>
+                <a asp-page="/Checkout/Index" class="btn btn-success w-100 mt-3">Оформить заказ →</a>
+            </div>
+        </div>
+
+        <a asp-page="/Index" class="btn btn-link mt-3">← Продолжить покупки</a>
+    }
+</div>

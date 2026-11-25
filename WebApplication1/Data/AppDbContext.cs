@@ -10,5 +10,42 @@ namespace WebApplication1.Data
         public DbSet<User> Users { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<Category> Categories { get; set; }
+        public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+
+        // 👇 НОВЫЕ DbSet 👇
+        public DbSet<Cart> Carts { get; set; }
+        public DbSet<CartItem> CartItems { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
+
+        
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Связь Cart → CartItem (1 : N, каскадное удаление)
+            modelBuilder.Entity<Cart>()
+                .HasMany(c => c.Items)
+                .WithOne(i => i.Cart)
+                .HasForeignKey(i => i.CartId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Связь Order → OrderItem (1 : N, каскадное удаление)
+            modelBuilder.Entity<Order>()
+                .HasMany(o => o.Items)
+                .WithOne(i => i.Order)
+                .HasForeignKey(i => i.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Decimal: явно указываем тип для PostgreSQL
+            modelBuilder.Entity<Order>()
+                .Property(o => o.SubTotal).HasColumnType("numeric(18,2)");
+            modelBuilder.Entity<Order>()
+                .Property(o => o.Discount).HasColumnType("numeric(18,2)");
+            modelBuilder.Entity<Order>()
+                .Property(o => o.Total).HasColumnType("numeric(18,2)");
+            modelBuilder.Entity<OrderItem>()
+                .Property(i => i.Price).HasColumnType("numeric(18,2)");
+        }
     }
 }

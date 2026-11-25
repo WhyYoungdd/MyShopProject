@@ -11,6 +11,14 @@
                 <div class="card-body p-4">
                     <h2 class="text-center mb-4">Вход в систему</h2>
 
+                    <!-- Сообщение об успешном сбросе пароля -->
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success" role="alert">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
                     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
                     {
                         <div class="alert alert-danger" role="alert">
@@ -23,10 +31,16 @@
                             <label asp-for="Email" class="form-label">Email</label>
                             <input asp-for="Email" class="form-control" type="email" placeholder="name@example.com" required />
                         </div>
-                        <div class="mb-4">
+                        <div class="mb-3">
                             <label asp-for="Password" class="form-label">Пароль</label>
                             <input asp-for="Password" class="form-control" type="password" placeholder="••••••" required />
                         </div>
+
+                        <!-- Ссылка «Забыли пароль?» -->
+                        <div class="text-end mb-3">
+                            <a asp-page="/Auth/ForgotPassword" class="text-decoration-none small">Забыли пароль?</a>
+                        </div>
+
                         <button type="submit" class="btn btn-success w-100 py-2">Войти</button>
                     </form>
                 </div>
