@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using WebApplication1.Data;
-using WebApplication1.Loggers; // Добавили подключение логгеров
+using WebApplication1.Loggers;
 
 namespace WebApplication1.Pages.Category
 {
@@ -17,17 +17,24 @@ namespace WebApplication1.Pages.Category
         [BindProperty]
         public WebApplication1.Models.Category Category { get; set; } = default!;
 
-        public void OnGet()
+        public IActionResult OnGet()
         {
-            // Логируем открытие страницы
+            //  ПРОВЕРКА РОЛИ 
+            if (HttpContext.Session.GetString("UserRole") != "Admin")
+                return RedirectToPage("/Auth/Login");
+
             InfoLogger.Instance.Log("Пользователь открыл страницу создания категории.");
+            return Page();
         }
 
         public async Task<IActionResult> OnPostAsync()
         {
+            //  ПРОВЕРКА РОЛИ 
+            if (HttpContext.Session.GetString("UserRole") != "Admin")
+                return RedirectToPage("/Auth/Login");
+
             if (!ModelState.IsValid)
             {
-                // Логируем предупреждение
                 WarningLogger.Instance.Log("Попытка создать категорию с неверными данными.");
                 return Page();
             }
@@ -37,16 +44,12 @@ namespace WebApplication1.Pages.Category
                 _context.Categories.Add(Category);
                 await _context.SaveChangesAsync();
 
-                // Логируем успех
                 InfoLogger.Instance.Log($"Категория '{Category.Name}' успешно создана.");
 
-                // В вашем исходном коде было RedirectToPage("/Index")
-                // Если хотите вернуться к списку категорий, лучше "/Category/Index"
                 return RedirectToPage("/Category/Index");
             }
             catch (Exception ex)
             {
-                // Логируем ошибку
                 ErrorLogger.Instance.Log($"Ошибка при сохранении категории: {ex.Message}");
                 return Page();
             }

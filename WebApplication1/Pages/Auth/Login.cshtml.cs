@@ -39,6 +39,7 @@ namespace WebApplication1.Pages.Auth
                 // --- СОХРАНЕНИЕ ДАННЫХ В СЕССИЮ ---
                 HttpContext.Session.SetString("UserEmail", result.User!.Name);
                 HttpContext.Session.SetInt32("UserId", result.User.Id);
+                HttpContext.Session.SetString("UserRole", result.User.Role);   // 👈 НОВОЕ
 
                 return RedirectToPage("/Index");
             }

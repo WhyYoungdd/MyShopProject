@@ -4,7 +4,8 @@ using WebApplication1.Repositories;
 using WebApplication1.Services;
 using WebApplication1.Services.Discounts;
 using WebApplication1.Services.Orders;
-using WebApplication1.Services.Carts;   //  ДОБАВЛЕНО
+using WebApplication1.Services.Carts;
+using WebApplication1.Validators;   
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,23 +29,28 @@ builder.Services.AddSession(options =>
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
-// --- НОВЫЕ СТРОКИ ДЛЯ КАТЕГОРИЙ ---
+// --- КАТЕГОРИИ ---
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 
-// РЕГИСТРАЦИЯ СТРАТЕГИЙ СКИДОК
+// --- ВАЛИДАТОРЫ ДОБАВЛЕНО ---
+builder.Services.AddSingleton<EmailValidator>();
+builder.Services.AddSingleton<PasswordValidationRule>();
+builder.Services.AddSingleton<RegisterValidator>();
+
+// --- СТРАТЕГИИ СКИДОК ---
 builder.Services.AddScoped<IDiscountStrategy, NoDiscountStrategy>();
 builder.Services.AddScoped<IDiscountStrategy, VolumeDiscountStrategy>();
 builder.Services.AddScoped<IDiscountStrategy, QuantityDiscountStrategy>();
 builder.Services.AddScoped<IDiscountStrategy, LargeOrderDiscountStrategy>();
 
-// РЕГИСТРАЦИЯ КАЛЬКУЛЯТОРА СКИДОК
+// --- КАЛЬКУЛЯТОР СКИДОК ---
 builder.Services.AddScoped<DiscountCalculator>();
 
-// РЕГИСТРАЦИЯ ФАБРИКИ ЗАКАЗОВ
+// --- ФАБРИКА ЗАКАЗОВ ---
 builder.Services.AddScoped<IOrderFactory, OrderFactory>();
 
-//  ДОБАВЛЕНО (корзина и заказы) 
+// --- КОРЗИНА И ЗАКАЗЫ ---
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<ICartService, CartService>();

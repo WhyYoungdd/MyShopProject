@@ -16,13 +16,22 @@ namespace WebApplication1.Pages.Category
 
         public IList<WebApplication1.Models.Category> Categories { get; set; } = default!;
 
-        public async Task OnGetAsync()
+        public async Task<IActionResult> OnGetAsync()
         {
+            //  ПРОВЕРКА РОЛИ 
+            if (HttpContext.Session.GetString("UserRole") != "Admin")
+                return RedirectToPage("/Auth/Login");
+
             Categories = await _context.Categories.ToListAsync();
+            return Page();
         }
 
         public async Task<IActionResult> OnPostDeleteAsync(int id)
         {
+            //  ПРОВЕРКА РОЛИ 
+            if (HttpContext.Session.GetString("UserRole") != "Admin")
+                return RedirectToPage("/Auth/Login");
+
             var category = await _context.Categories.FindAsync(id);
             if (category != null)
             {
